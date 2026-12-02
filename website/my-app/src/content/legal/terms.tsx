@@ -620,17 +620,10 @@ export const termsSections: LegalSection[] = [
     body: (
       <>
         <p>
-          The Platform relies on third-party infrastructure to operate, such as
-          cloud hosting and notification services (for example, Supabase, which
-          currently powers storage of website waitlist submissions). These
-          providers process data on our behalf under their own terms and
-          security practices.
-        </p>
-        <p>
-          The Platform may also contain links to third-party websites, tools,
-          or content that are not owned or controlled by Samona. We are not
-          responsible for the availability, accuracy, or practices of such
-          third parties, and any interaction with them is at your own risk.
+          The Platform may contain links to third-party websites, tools, or
+          content that are not owned or controlled by Samona. We are not
+          responsible for the availability, accuracy, or practices of such third
+          parties, and any interaction with them is at your own risk.
         </p>
         <p>
           Professionals may use their own third-party tools, parts, software,

@@ -264,10 +264,9 @@ export function Hero() {
           </motion.p>
 
           {/* The offer banner, borrowing the card-up-front rhythm of the page. */}
-          <motion.a
+          <motion.div
             {...item(0.14)}
-            href="/join"
-            className="group mt-8 block w-full max-w-[42rem] overflow-hidden rounded-[1.75rem] border border-accent-soft bg-[linear-gradient(120deg,#eaf4ff_0%,#fbfdff_58%,#e7f2ff_100%)] p-5 text-left shadow-[0_20px_50px_-38px_rgba(9,127,232,0.65)] transition-transform duration-300 hover:scale-[0.995] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:mt-9 sm:p-6"
+            className="mt-8 block w-full max-w-[42rem] overflow-hidden rounded-[1.75rem] border border-accent-soft bg-[linear-gradient(120deg,#eaf4ff_0%,#fbfdff_58%,#e7f2ff_100%)] p-5 text-left shadow-[0_20px_50px_-38px_rgba(9,127,232,0.65)] sm:mt-9 sm:p-6"
           >
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
               <div className="min-w-0 flex-1">
@@ -304,7 +303,7 @@ export function Hero() {
                 className="pointer-events-none hidden h-auto w-40 shrink-0 self-end object-contain select-none sm:-mr-6 sm:-mb-6 sm:block md:w-52 lg:w-56"
               />
             </div>
-          </motion.a>
+          </motion.div>
 
           <motion.div
             {...item(0.2)}

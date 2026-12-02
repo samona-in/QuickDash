@@ -12,7 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
   }> = [
     { path: "/", priority: 1, changeFrequency: "weekly" },
-    { path: "/join", priority: 0.9, changeFrequency: "weekly" },
     { path: "/contact", priority: 0.6, changeFrequency: "monthly" },
     { path: "/privacy-policy", priority: 0.4, changeFrequency: "yearly" },
     { path: "/terms-and-conditions", priority: 0.4, changeFrequency: "yearly" },

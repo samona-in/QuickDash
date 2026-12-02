@@ -78,12 +78,6 @@ export const privacySections: LegalSection[] = [
             payment details for service payments.
           </li>
         </ul>
-        <p>
-          On our website, if you join the waitlist, we collect the name, email
-          address, and phone number you submit. Waitlist submissions are stored
-          for us by Supabase, a third-party cloud database provider (see
-          Section 11).
-        </p>
       </>
     ),
   },
@@ -438,11 +432,6 @@ export const privacySections: LegalSection[] = [
           obligations to protect it. These include:
         </p>
         <ul>
-          <li>
-            <strong>Supabase</strong> — cloud authentication, database, and
-            object-storage services. App accounts, app data, uploaded files,
-            and website waitlist submissions are handled by Supabase;
-          </li>
           <li>
             <strong>Amazon Web Services (AWS)</strong> — cloud hosting and
             object-storage infrastructure on which the Platform and its data

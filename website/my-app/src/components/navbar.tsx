@@ -59,10 +59,12 @@ export function Navbar() {
 
         <div className="ml-auto hidden items-center gap-4 md:flex">
           <a
-            href="/join"
+            href="https://play.google.com/store/apps/details?id=in.samona.customer"
+            target="_blank"
+            rel="noopener noreferrer"
             className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-ink/90"
           >
-            Join waiting list
+            Download app
           </a>
         </div>
 
@@ -101,11 +103,13 @@ export function Navbar() {
               ))}
               <div className="mt-1 flex gap-2 border-t border-line pt-3">
                 <a
-                  href="/join"
+                  href="https://play.google.com/store/apps/details?id=in.samona.customer"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => setOpen(false)}
                   className="flex-1 rounded-full bg-ink py-2.5 text-center text-sm font-medium text-white"
                 >
-                  Join waiting list
+                  Download app
                 </a>
               </div>
             </div>
