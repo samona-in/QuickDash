@@ -11,6 +11,7 @@ const links = [
   { label: "Services", href: "/#services" },
   { label: "How it works", href: "/#how-it-works" },
   { label: "For professionals", href: "/#professionals" },
+  { label: "Careers", href: "https://careers.samona.in", external: true },
 ];
 
 export function Navbar() {
@@ -47,6 +48,8 @@ export function Navbar() {
             <a
               key={l.href}
               href={l.href}
+              target={"external" in l && l.external ? "_blank" : undefined}
+              rel={"external" in l && l.external ? "noopener noreferrer" : undefined}
               className="text-[15px] text-ink transition-colors hover:text-muted"
             >
               {l.label}
@@ -88,6 +91,8 @@ export function Navbar() {
                 <a
                   key={l.href}
                   href={l.href}
+                  target={"external" in l && l.external ? "_blank" : undefined}
+                  rel={"external" in l && l.external ? "noopener noreferrer" : undefined}
                   onClick={() => setOpen(false)}
                   className="rounded-xl px-4 py-3 text-[15px] text-ink hover:bg-panel"
                 >

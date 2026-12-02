@@ -15,7 +15,7 @@ const columns = [
     links: [
       { label: "About", href: "#" },
       { label: "Contact", href: "/contact" },
-      { label: "Careers", href: "#" },
+      { label: "Careers", href: "https://careers.samona.in", external: true },
     ],
   },
   {
@@ -69,6 +69,8 @@ export function Footer() {
                     <li key={link.label}>
                       <a
                         href={link.href}
+                        target={"external" in link && link.external ? "_blank" : undefined}
+                        rel={"external" in link && link.external ? "noreferrer" : undefined}
                         className="text-sm text-ink/80 transition-colors hover:text-accent"
                       >
                         {link.label}
