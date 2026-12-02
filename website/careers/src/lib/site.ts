@@ -12,7 +12,7 @@ export const META = {
   title: "Careers at SAMONA — Build Your Career. Build What's Next.",
   description:
     "Explore internships at SAMONA across design, engineering, marketing, business and operations. Do real work on products used by real customers.",
-  email: "samona.official9@gmail.com",
+  email: "careers@samona.in",
   phone: "+91 8143 92 9696",
   phoneHref: "tel:+918143929696",
   companyUrl: "https://samona.in",
