@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-label);
+  --font-display: var(--font-display);
+}
+
+:root {
+  --c-blue: #054dff;
+  --c-blue-deep: #0438bd;
+  --c-blue-soft: #edf1ff;
+  --c-ink: #141414;
+  --c-muted: #5f5f5c;
+  --c-line: #e4e3df;
+  --c-panel: #f7f7f4;
+  --c-paper: #ffffff;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--c-paper);
+}
+
+body {
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--c-blue);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-blue);
+  outline-offset: 3px;
+}
+
+[id] {
+  scroll-margin-top: 6.5rem;
+}
+
+.c-rule {
+  background-image: linear-gradient(
+    to right,
+    var(--c-line) 0,
+    var(--c-line) 50%,
+    transparent 50%,
+    transparent 100%
+  );
+  background-size: 8px 1px;
+  background-repeat: repeat-x;
+}
+
+/* A quiet technical grid used behind the hero portrait. */
+.c-grid {
+  background-image:
+    linear-gradient(to right, rgba(5, 77, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(5, 77, 255, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.c-grain {
+  background-image: radial-gradient(
+    rgba(20, 20, 20, 0.16) 0.6px,
+    transparent 0.6px
+  );
+  background-size: 5px 5px;
+}
+
+.c-photo {
+  filter: saturate(0.82) contrast(1.02);
+}
+
+.c-field {
+  width: 100%;
+  border: 1px solid var(--c-line);
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 0.8rem 0.95rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--c-ink);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.c-field::placeholder {
+  color: #92918d;
+}
+
+.c-field:hover {
+  border-color: #cfcec9;
+}
+
+.c-field:focus {
+  border-color: var(--c-blue);
+  box-shadow: 0 0 0 3px rgba(5, 77, 255, 0.12);
+  outline: none;
+}
+
+.c-field[aria-invalid="true"] {
+  border-color: #c2412f;
+  background: #fffafa;
+}
+
+.c-field[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(194, 65, 47, 0.12);
+}
+
+.c-field:disabled {
+  background: #f1f1ee;
+  color: #777;
+  cursor: not-allowed;
+}
+
+.c-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235f5f5c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  padding-right: 2.5rem;
+}
+
+.c-file-input:focus-visible + .c-dropzone {
+  outline: 2px solid var(--c-blue);
+  outline-offset: 3px;
+}
+
+.c-arrow-link:hover .c-arrow {
+  transform: translate(3px, -3px);
+}
+
+.c-lift {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.c-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 50px -30px rgba(20, 20, 20, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
