@@ -65,10 +65,6 @@ export const metadata: Metadata = {
     images: [OG_IMAGE.url],
   },
   robots: { index: true, follow: true },
-  icons: {
-    icon: [{ url: "/icon.png", type: "image/png", sizes: "512x512" }],
-    apple: [{ url: "/icon.png", sizes: "512x512" }],
-  },
 };
 
 export const viewport: Viewport = {
