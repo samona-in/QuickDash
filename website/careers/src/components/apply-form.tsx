@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 
-import { jobOptions } from "@/content/jobs";
+import { getJob, jobOptions } from "@/content/jobs";
 import {
   CURRENT_YEAR_OPTIONS,
   MAX_COVER_LETTER_CHARS,
@@ -125,8 +125,6 @@ function Field({
 export function ApplyForm({ defaultPosition }: { defaultPosition?: string }) {
   // Read ?role= from the URL on the client. Doing this in an effect instead of
   // useSearchParams keeps the form fully prerendered in the static export.
-  const positionRef = useRef<HTMLSelectElement>(null);
-
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -136,8 +134,13 @@ export function ApplyForm({ defaultPosition }: { defaultPosition?: string }) {
   const [fileError, setFileError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [coverCount, setCoverCount] = useState(0);
-  const [feePaise, setFeePaise] = useState(DEFAULT_FEE_PAISE);
+  const [feeByRole, setFeeByRole] = useState<Record<string, number>>({});
+  const [selectedRole, setSelectedRole] = useState<string>(defaultPosition ?? "");
   const [paymentUnavailable, setPaymentUnavailable] = useState(false);
+  const feePaise =
+    (selectedRole ? feeByRole[selectedRole] : undefined) ??
+    (selectedRole ? getJob(selectedRole)?.applicationFeePaise : undefined) ??
+    DEFAULT_FEE_PAISE;
 
   const errors = state.status === "error" ? state.errors : undefined;
   const submitting = state.status === "submitting";
@@ -164,8 +167,8 @@ export function ApplyForm({ defaultPosition }: { defaultPosition?: string }) {
         setPaymentUnavailable(true);
         return;
       }
-      setFeePaise(config.feePaise);
-      if (!config.configured) setPaymentUnavailable(true);
+      setFeeByRole(config.fees ?? {});
+      if (config.configured === false) setPaymentUnavailable(true);
     });
     return () => {
       active = false;
@@ -173,12 +176,21 @@ export function ApplyForm({ defaultPosition }: { defaultPosition?: string }) {
   }, []);
 
   useEffect(() => {
-    if (defaultPosition) return;
-    const role = new URLSearchParams(window.location.search).get("role");
-    if (role && jobOptions.some((job) => job.slug === role)) {
-      if (positionRef.current) positionRef.current.value = role;
-    }
+    const role =
+      defaultPosition ||
+      new URLSearchParams(window.location.search).get("role") ||
+      "";
+    if (!role || !jobOptions.some((job) => job.slug === role)) return;
+    const select = document.getElementById("position") as HTMLSelectElement | null;
+    if (select) select.value = role;
+    queueMicrotask(() => setSelectedRole(role));
   }, [defaultPosition]);
+
+  useEffect(() => {
+    if (selectedRole) {
+      window.dispatchEvent(new CustomEvent("careers:position-change", { detail: selectedRole }));
+    }
+  }, [selectedRole]);
 
   function fieldError(field: ApplicationField): string | undefined {
     return errors?.[field];
@@ -496,15 +508,15 @@ export function ApplyForm({ defaultPosition }: { defaultPosition?: string }) {
           error={fieldError("position")}
         >
           <select
-            ref={positionRef}
             id="position"
             name="position"
             required
-            defaultValue={defaultPosition || ""}
+            defaultValue={selectedRole}
             disabled={submitting}
             aria-invalid={Boolean(fieldError("position"))}
             aria-describedby={describedBy("position") || undefined}
             className="c-field c-select"
+            onChange={(e) => setSelectedRole(e.currentTarget.value)}
           >
             <option value="" disabled>
               Select a position

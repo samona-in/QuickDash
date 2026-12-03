@@ -13,10 +13,13 @@ const KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET")?.trim() ?? "";
 export const RAZORPAY_KEY_ID = KEY_ID;
 export const CURRENCY = "INR";
 
-export const FEE_PAISE = (() => {
+export const DEFAULT_FEE_PAISE = (() => {
   const raw = Number(Deno.env.get("APPLICATION_FEE_PAISE") ?? "99900");
   return Number.isFinite(raw) && raw >= 100 ? Math.round(raw) : 99900;
 })();
+
+// Backward-compatible export; prefer per-role fees from JOBS.
+export const FEE_PAISE = DEFAULT_FEE_PAISE;
 
 export function razorpayConfigured(): boolean {
   return Boolean(KEY_ID && KEY_SECRET);

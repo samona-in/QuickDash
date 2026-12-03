@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { categoryLabel, getJob, jobs } from "@/content/jobs";
+import { formatINR } from "@/lib/payment";
 import { META, OG_IMAGE, SITE_URL, jobApplyPath, jobPath, siteUrl } from "@/lib/site";
 import { CareersNavbar } from "@/components/navbar";
 import { CareersFooter } from "@/components/footer";
@@ -268,6 +269,12 @@ export default async function JobPage({ params }: { params: Promise<Params> }) {
                     </dt>
                     <dd className="font-medium text-[var(--c-ink)]">
                       Students & graduates
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-[var(--c-muted)]">Application fee</dt>
+                    <dd className="font-medium text-[var(--c-ink)]">
+                      {formatINR(job.applicationFeePaise)}
                     </dd>
                   </div>
                 </dl>

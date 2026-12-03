@@ -1,10 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 import { json, preflight, readJson } from "../_shared/http.ts";
-import { JOBS } from "../_shared/jobs.ts";
+import { getJobConfig } from "../_shared/jobs.ts";
 import {
   CURRENCY,
-  FEE_PAISE,
   RAZORPAY_KEY_ID,
   razorpayConfigured,
   razorpayFetch,
@@ -36,7 +35,8 @@ Deno.serve(async (req) => {
   const email = (body?.email ?? "").trim().toLowerCase();
   const position = (body?.position ?? "").trim();
 
-  if (!EMAIL_RE.test(email) || !(position in JOBS)) {
+  const job = getJobConfig(position);
+  if (!EMAIL_RE.test(email) || !job) {
     return json(
       req,
       {
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
   const order = await razorpayFetch<Order>("/orders", {
     method: "POST",
     body: JSON.stringify({
-      amount: FEE_PAISE,
+      amount: job.feePaise,
       currency: CURRENCY,
       receipt,
       notes: { email, position },
@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
 
   return json(req, {
     order_id: order.data.id,
-    amount: FEE_PAISE,
+    amount: job.feePaise,
     currency: CURRENCY,
     key_id: RAZORPAY_KEY_ID,
   });

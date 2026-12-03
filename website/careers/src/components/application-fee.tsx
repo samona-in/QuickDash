@@ -3,16 +3,13 @@
 import { useEffect, useState } from "react";
 import { CreditCard } from "lucide-react";
 
+import { getJob } from "@/content/jobs";
 import { DEFAULT_FEE_PAISE, fetchPaymentConfig, formatINR } from "@/lib/payment";
 import { isBackendConfigured } from "@/lib/supabase";
 
-/**
- * Shows the application fee before the form is filled. The amount comes from
- * the `payment-config` Edge Function, so raising or lowering it is a server-side
- * change — no rebuild required. The fallback covers the first paint.
- */
 export function ApplicationFeeNotice() {
-  const [feePaise, setFeePaise] = useState(DEFAULT_FEE_PAISE);
+  const [fees, setFees] = useState<Record<string, number>>({});
+  const [position, setPosition] = useState<string>("");
   const [unavailable, setUnavailable] = useState(() => !isBackendConfigured());
 
   useEffect(() => {
@@ -24,13 +21,27 @@ export function ApplicationFeeNotice() {
         setUnavailable(true);
         return;
       }
-      setFeePaise(config.feePaise);
+      setFees(config.fees ?? {});
       if (!config.configured) setUnavailable(true);
     });
     return () => {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const onChange = (event: Event) => {
+      const slug = (event as CustomEvent<string>).detail ?? "";
+      setPosition(slug);
+    };
+    window.addEventListener("careers:position-change", onChange as EventListener);
+    return () => window.removeEventListener("careers:position-change", onChange as EventListener);
+  }, []);
+
+  const feePaise =
+    (position ? fees[position] : undefined) ??
+    (position ? getJob(position)?.applicationFeePaise : undefined) ??
+    DEFAULT_FEE_PAISE;
 
   return (
     <div className="mt-8 border border-[var(--c-line)] bg-[var(--c-panel)] p-5">
@@ -44,7 +55,9 @@ export function ApplicationFeeNotice() {
         <CreditCard className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         {unavailable
           ? "Online payment is temporarily unavailable. Email us and we will help you apply."
-          : "Paid securely via Razorpay at submission. Your application is created only after the payment is confirmed."}
+          : position
+            ? "Fee shown for the selected role. Paid securely via Razorpay at submission; application is created only after confirmation."
+            : "Select a role to see its fee. Paid securely via Razorpay at submission; application is created only after confirmation."}
       </p>
     </div>
   );

@@ -24,6 +24,7 @@ export const DEFAULT_FEE_PAISE = (() => {
 
 export type PaymentConfig = {
   feePaise: number;
+  fees: Record<string, number>;
   currency: string;
   keyId: string | null;
   configured: boolean;
@@ -45,16 +46,21 @@ async function loadConfig(): Promise<PaymentConfig | null> {
   try {
     const data = await callFunction<{
       fee_paise: number;
+      fees?: Record<string, number>;
       currency: string;
       key_id: string | null;
       configured: boolean;
     }>("payment-config");
+
+    const fees =
+      data.fees && typeof data.fees === "object" ? data.fees : {};
 
     return {
       feePaise:
         Number.isFinite(data.fee_paise) && data.fee_paise >= 100
           ? Math.round(data.fee_paise)
           : DEFAULT_FEE_PAISE,
+      fees,
       currency: data.currency || CURRENCY,
       keyId: data.key_id,
       configured: Boolean(data.configured),

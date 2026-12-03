@@ -20,6 +20,7 @@ export type Job = {
   learn: string[];
   postedAt: string;
   validThrough: string;
+  applicationFeePaise: number;
 };
 
 /**
@@ -65,6 +66,7 @@ export const jobs: Job[] = [
     ],
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
+    applicationFeePaise: 99900,
   },
   {
     slug: "android-developer-intern",
@@ -104,6 +106,7 @@ export const jobs: Job[] = [
     ],
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
+    applicationFeePaise: 99900,
   },
   {
     slug: "flutter-developer-intern",
@@ -143,6 +146,7 @@ export const jobs: Job[] = [
     ],
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
+    applicationFeePaise: 99900,
   },
   {
     slug: "full-stack-web-developer-intern",
@@ -182,6 +186,7 @@ export const jobs: Job[] = [
     ],
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
+    applicationFeePaise: 99900,
   },
   {
     slug: "digital-marketing-intern",
@@ -221,6 +226,7 @@ export const jobs: Job[] = [
     ],
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
+    applicationFeePaise: 99900,
   },
   {
     slug: "business-development-intern",
@@ -260,6 +266,7 @@ export const jobs: Job[] = [
     ],
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
+    applicationFeePaise: 99900,
   },
   {
     slug: "operations-intern",
@@ -299,6 +306,7 @@ export const jobs: Job[] = [
     ],
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
+    applicationFeePaise: 99900,
   },
   {
     slug: "human-resources-intern",
@@ -338,6 +346,7 @@ export const jobs: Job[] = [
     ],
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
+    applicationFeePaise: 99900,
   },
   {
     slug: "content-social-media-intern",
@@ -377,6 +386,36 @@ export const jobs: Job[] = [
     ],
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
+    applicationFeePaise: 99900,
+  },
+  {
+    slug: "payment-flow-test-intern",
+    title: "Payment Flow Test Intern (Dummy)",
+    department: "QA / Testing",
+    category: "technology",
+    type: "Internship",
+    location: "Vijayawada, India",
+    workMode: "Remote",
+    shortDescription: "Dummy role for testing the careers application payment flow end-to-end.",
+    summary: "This is a temporary dummy internship listing used to verify the careers application and payment flow. It is not a real hiring position. Applications submitted here are for testing only.",
+    responsibilities: [
+      "Submit a test application to verify the payment flow.",
+      "Confirm Razorpay checkout, payment confirmation, and application submission work correctly.",
+      "Report any issues found during the test flow.",
+    ],
+    skills: [
+      "Ability to follow test instructions.",
+      "Basic familiarity with online payment checkout flows.",
+    ],
+    preferred: [
+      "Internal QA/testing use only.",
+    ],
+    learn: [
+      "How the SAMONA careers payment flow behaves end-to-end.",
+    ],
+    postedAt: "2026-12-03",
+    validThrough: "2027-12-31",
+    applicationFeePaise: 100,
   },
 ];
 

@@ -1,10 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 import { json, preflight, readJson } from "../_shared/http.ts";
-import { JOBS } from "../_shared/jobs.ts";
+import { getJobConfig } from "../_shared/jobs.ts";
 import {
   CURRENCY,
-  FEE_PAISE,
   razorpayConfigured,
   razorpayFetch,
   verifyPaymentSignature,
@@ -88,7 +87,7 @@ function parseApplication(input: ApplicationInput | undefined) {
   if (!EMAIL_RE.test(values.email)) errors.push("email");
   const digits = values.phone.replace(/\D/g, "");
   if (digits.length < 7) errors.push("phone");
-  if (!(values.position in JOBS)) errors.push("position");
+  if (!getJobConfig(values.position)) errors.push("position");
   if (!values.college) errors.push("college");
   if (!CURRENT_YEARS.includes(values.currentYear)) errors.push("currentYear");
   if (!values.skills) errors.push("skills");
@@ -172,6 +171,24 @@ Deno.serve(async (req) => {
     return json(req, { reference: existing.reference });
   }
 
+  const { values, errors } = parseApplication(body?.application);
+  if (errors.length > 0) {
+    console.error("[careers] invalid application after payment", errors);
+    return json(
+      req,
+      {
+        error: "invalid_input",
+        message: "The application details were incomplete.",
+      },
+      422,
+    );
+  }
+
+  const job = getJobConfig(values.position);
+  if (!job) {
+    return json(req, { error: "invalid_input" }, 400);
+  }
+
   const paymentResponse = await razorpayFetch<Payment>(
     `/payments/${paymentId}`,
     { method: "GET" },
@@ -189,7 +206,7 @@ Deno.serve(async (req) => {
 
   if (
     payment.order_id !== orderId ||
-    payment.amount !== FEE_PAISE ||
+    payment.amount !== job.feePaise ||
     payment.currency !== CURRENCY
   ) {
     return json(
@@ -207,7 +224,7 @@ Deno.serve(async (req) => {
       `/payments/${paymentId}/capture`,
       {
         method: "POST",
-        body: JSON.stringify({ amount: FEE_PAISE, currency: CURRENCY }),
+        body: JSON.stringify({ amount: job.feePaise, currency: CURRENCY }),
       },
     );
     if (!capture.ok || !capture.data) {
