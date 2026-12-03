@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   motion,
   useReducedMotion,
@@ -14,6 +14,8 @@ import {
   Car,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Droplets,
   Hammer,
   Laptop,
@@ -31,10 +33,40 @@ import {
 import { appCategories, ScreenHome } from "@/components/app-screens";
 import { PhoneFrame } from "@/components/ui/phone-frame";
 
-const trustPoints = [
-  "Verified professionals",
-  "Transparent pricing",
-  "No cash pressure",
+type HeroSlide = {
+  value: string;
+  title: string;
+  points: string[];
+  imageAlt: string;
+};
+
+const heroSlides: HeroSlide[] = [
+  {
+    value: "₹0",
+    title: "Platform fee on your first month bookings*",
+    points: ["Verified professionals", "Transparent pricing", "No cash pressure"],
+    imageAlt: "Smiling presenter pointing toward the Samona app",
+  },
+  {
+    value: "30 days",
+    title: "Warranty on repairs",
+    points: [
+      "Covered repair support",
+      "Quick issue follow-up",
+      "Peace of mind after service",
+    ],
+    imageAlt: "Smiling presenter highlighting the repair warranty",
+  },
+  {
+    value: "Verified",
+    title: "Trusted professionals only",
+    points: [
+      "We've got the right people, right in your neighbourhood.",
+      "Background-checked professionals",
+      "Skilled for the job",
+    ],
+    imageAlt: "Smiling presenter representing trusted local professionals",
+  },
 ];
 
 /* The service strip under the collage — the things people actually book. */
@@ -226,6 +258,26 @@ export function Hero() {
   const bookingY = useTransform(smoothProgress, [0, 0.7], [0, -60]);
   const paymentY = useTransform(smoothProgress, [0, 0.7], [0, -94]);
 
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (reduce || paused) return;
+    const id = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % heroSlides.length);
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [paused, reduce]);
+
+  const goToSlide = (index: number) => setActiveSlide(index);
+  const nextSlide = () =>
+    setActiveSlide((current) => (current + 1) % heroSlides.length);
+  const prevSlide = () =>
+    setActiveSlide(
+      (current) => (current - 1 + heroSlides.length) % heroSlides.length,
+    );
+
   const item = (delay: number) => ({
     initial: { opacity: 0, y: 14 },
     animate: { opacity: 1, y: 0 },
@@ -263,45 +315,128 @@ export function Hero() {
             and everyday jobs — all from your phone.
           </motion.p>
 
-          {/* The offer banner, borrowing the card-up-front rhythm of the page. */}
+          {/* Auto-advancing offer carousel; swipe, arrows, or dots to move. */}
           <motion.div
             {...item(0.14)}
-            className="mt-8 block w-full max-w-[42rem] overflow-hidden rounded-[1.75rem] border border-accent-soft bg-[linear-gradient(120deg,#eaf4ff_0%,#fbfdff_58%,#e7f2ff_100%)] p-5 text-left shadow-[0_20px_50px_-38px_rgba(9,127,232,0.65)] sm:mt-9 sm:p-6"
+            className="mt-8 w-full max-w-[42rem] sm:mt-9"
+            role="group"
+            aria-roledescription="carousel"
+            aria-label="SAMONA offers"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocusCapture={() => setPaused(true)}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setPaused(false);
+              }
+            }}
+            onTouchStart={(event) => {
+              touchStartX.current = event.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(event) => {
+              const startX = touchStartX.current;
+              const endX = event.changedTouches[0]?.clientX;
+              touchStartX.current = null;
+              if (startX == null || endX == null) return;
+              const delta = endX - startX;
+              if (Math.abs(delta) < 40) return;
+              if (delta < 0) nextSlide();
+              else prevSlide();
+            }}
           >
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                  <span className="font-display text-[3.25rem] leading-none font-semibold tracking-[-0.05em] text-accent-deep">
-                    ₹0
-                  </span>
-                  <p className="text-[14px] font-semibold text-accent-deep md:text-[15px]">
-                    Platform fee on your first month bookings*
-                  </p>
-                </div>
-
-                <ul className="mt-4 grid gap-2 border-t border-accent/10 pt-4 sm:grid-cols-2 sm:gap-x-4">
-                  {trustPoints.map((point) => (
-                    <li
-                      key={point}
-                      className="flex items-center gap-2.5 text-[14px] text-ink/80 md:text-[15px]"
+            <div className="overflow-hidden rounded-[1.75rem] border border-accent-soft bg-[linear-gradient(120deg,#eaf4ff_0%,#fbfdff_58%,#e7f2ff_100%)] text-left shadow-[0_20px_50px_-38px_rgba(9,127,232,0.65)]">
+              <div className="overflow-hidden">
+                <motion.div
+                  className="flex"
+                  animate={{ x: `-${activeSlide * 100}%` }}
+                  transition={
+                    reduce
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 220, damping: 30, mass: 0.9 }
+                  }
+                >
+                  {heroSlides.map((slide, index) => (
+                    <div
+                      key={slide.title}
+                      className="min-w-full p-5 sm:p-6"
+                      aria-hidden={index !== activeSlide}
                     >
-                      <span className="grid size-4 shrink-0 place-items-center rounded-full bg-tone-green text-white">
-                        <Check className="size-2.5" strokeWidth={3.5} />
-                      </span>
-                      {point}
-                    </li>
+                      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                            <span className="font-display text-[3.25rem] leading-none font-semibold tracking-[-0.05em] text-accent-deep">
+                              {slide.value}
+                            </span>
+                            <p className="text-[14px] font-semibold text-accent-deep md:text-[15px]">
+                              {slide.title}
+                            </p>
+                          </div>
+
+                          <ul className="mt-4 grid gap-2 border-t border-accent/10 pt-4 sm:grid-cols-2 sm:gap-x-4">
+                            {slide.points.map((point) => (
+                              <li
+                                key={point}
+                                className="flex items-center gap-2.5 text-[14px] text-ink/80 md:text-[15px]"
+                              >
+                                <span className="grid size-4 shrink-0 place-items-center rounded-full bg-tone-green text-white">
+                                  <Check className="size-2.5" strokeWidth={3.5} />
+                                </span>
+                                <span className="text-balance">{point}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/smiling-presenter-pointing-left.png"
+                          alt={slide.imageAlt}
+                          width={480}
+                          height={428}
+                          className="pointer-events-none hidden h-auto w-40 shrink-0 self-end object-contain select-none sm:-mr-6 sm:-mb-6 sm:block md:w-52 lg:w-56"
+                        />
+                      </div>
+                    </div>
                   ))}
-                </ul>
+                </motion.div>
               </div>
 
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/smiling-presenter-pointing-left.png"
-                alt=""
-                width={480}
-                height={428}
-                className="pointer-events-none hidden h-auto w-40 shrink-0 self-end object-contain select-none sm:-mr-6 sm:-mb-6 sm:block md:w-52 lg:w-56"
-              />
+              <div className="flex items-center justify-between gap-3 border-t border-accent/10 px-5 py-3 sm:px-6">
+                <div className="flex items-center gap-2" aria-label="Offer slides">
+                  {heroSlides.map((slide, index) => (
+                    <button
+                      key={slide.title}
+                      type="button"
+                      onClick={() => goToSlide(index)}
+                      aria-label={`Go to slide ${index + 1}: ${slide.title}`}
+                      aria-current={index === activeSlide ? "true" : undefined}
+                      className={`h-2 rounded-full transition-all ${
+                        index === activeSlide
+                          ? "w-6 bg-accent-deep"
+                          : "w-2 bg-accent/30 hover:bg-accent/50"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={prevSlide}
+                    aria-label="Previous offer"
+                    className="grid size-8 place-items-center rounded-full border border-accent/15 bg-white/70 text-accent-deep transition-colors hover:bg-white"
+                  >
+                    <ChevronLeft className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={nextSlide}
+                    aria-label="Next offer"
+                    className="grid size-8 place-items-center rounded-full border border-accent/15 bg-white/70 text-accent-deep transition-colors hover:bg-white"
+                  >
+                    <ChevronRight className="size-4" />
+                  </button>
+                </div>
+              </div>
             </div>
           </motion.div>
 
