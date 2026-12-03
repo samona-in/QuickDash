@@ -5,8 +5,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  *
  * The public key can only upload a resume PDF into the private bucket and call
  * the payment Edge Functions. It cannot read, insert, update or delete
- * applications: rows are written by `verify-payment` with the service role,
- * after the Razorpay signature is verified (see supabase/careers.sql).
+ * applications: rows are written by `create-application` and completed by
+ * `verify-payment` with the service role (see supabase/pending-applications.sql).
  *
  * Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY at
  * build time (they are inlined into the static bundle).

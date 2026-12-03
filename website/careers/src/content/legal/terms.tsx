@@ -98,8 +98,9 @@ export const termsSections: LegalSection[] = [
       <>
         <p>
           To apply, complete the application form, upload a PDF resume, and pay
-          the application fee shown at checkout. Your application is recorded only
-          after we verify the Razorpay payment signature and confirms that the
+          the application fee shown at checkout. We save your application details
+          and resume before checkout, and treat the application as submitted only
+          after we verify the Razorpay payment signature and confirm that the
           captured amount matches the fee for the role you selected.
         </p>
         <p>

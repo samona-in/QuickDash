@@ -38,7 +38,8 @@ export const refundSections: LegalSection[] = [
       <>
         <p>
           The application fee is displayed before you submit your application and
-          is charged through Razorpay. Your application is recorded only after we
+          is charged through Razorpay. We save your application details and resume
+          before checkout, and treat the application as submitted only after we
           verify the payment signature and confirm that the captured amount
           matches the fee for the role you selected.
         </p>

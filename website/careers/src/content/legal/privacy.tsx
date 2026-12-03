@@ -226,7 +226,7 @@ export const privacySections: LegalSection[] = [
           your information, including HTTPS, restricted access to application
           records, private resume storage, server-side payment secrets, and
           verification of Razorpay payment signatures before an application is
-          recorded.
+          marked as paid.
         </p>
         <p>
           No method of transmission or storage is completely secure. If we

@@ -62,36 +62,44 @@ the Razorpay secret. The amount of money never depends on the browser.
 ```
 browser                          Supabase Edge Functions            Razorpay
   │  GET payment-config  ───────────────▶ fee + public key id
-  │  POST create-order (email, role) ───▶ duplicate check ─────────▶ order
+  │  upload resume PDF to storage
+  │  POST create-application (details) ─▶ save row as `pending`
+  │◀──────── application_id, token ─────┘
+  │  POST create-order (id, token) ─────▶ pending check ────────────▶ order
   │◀──────────────── order_id, amount ──┘
   │  Razorpay checkout (key id only)  ──────────────────────────────▶ payment
-  │  upload resume PDF to storage
-  │  POST verify-payment (ids, app) ────▶ HMAC verify ──────────────▶ payment
-  │                                      insert row (service role)
+  │  POST verify-payment (ids, token) ──▶ HMAC verify ──────────────▶ payment
+  │                                      mark row `paid` (service role)
   │◀──────────────── reference ──────────┘
 ```
 
 - **The Razorpay secret stays server-side.** It lives in Supabase function
   secrets and is never in the site's bundle. Do not add it to `.env.local`.
-- **No unpaid applications.** The anon role has no INSERT policy on
-  `career_applications`; only `verify-payment` writes rows, and only after the
-  signature, order, amount and captured status all check out.
-- **No double charge.** `create-order` refuses to create an order when the email
-  already applied to that role, and a unique index on `razorpay_payment_id`
-  makes verification retries idempotent.
-- **Honest failures.** A cancelled checkout says so. A payment that succeeds but
-  cannot be saved shows the payment ID and asks the applicant to email it — it
-  is never reported as "submitted".
+- **Nothing is lost after a payment.** The application (and its resume) is
+  stored as `pending` *before* checkout, so a closed tab, crash, or failed
+  verification can always be reconciled. `verify-payment` flips the row to
+  `paid`; the anon role still has no INSERT/SELECT/UPDATE policy on
+  `career_applications`.
+- **No double charge.** `create-order` only issues an order for a real pending
+  row, a paid application blocks a second one, retries reuse the same pending
+  row, and a unique index on `razorpay_payment_id` makes verification
+  idempotent.
+- **Honest failures.** A cancelled checkout says so (nothing was charged). A
+  payment that succeeds but cannot be verified shows the payment ID and asks
+  the applicant to email it — it is never reported as "submitted".
 
 ### Backend setup
 
 1. Create a Supabase project and open **SQL Editor**.
-2. Run [`supabase/careers.sql`](supabase/careers.sql). It creates:
-   - `public.career_applications` with a unique index on
-     `lower(email) + position_slug` (one application per person per role),
-     payment columns and a unique `razorpay_payment_id`,
-   - RLS with **no public insert** — applications are written by the function,
-   - a `careers_application_exists()` helper for the pre-payment duplicate check,
+2. Run [`supabase/careers.sql`](supabase/careers.sql), then
+   [`supabase/pending-applications.sql`](supabase/pending-applications.sql).
+   Together they create:
+   - `public.career_applications` with payment columns, a unique
+     `razorpay_payment_id`, and one unfinished (`pending`) row per email + role,
+   - RLS with **no public access** — rows are only written by the service role
+     through the Edge Functions,
+   - `careers_application_exists()`, `careers_create_application()`,
+     `careers_pending_application()` and `careers_complete_payment()` helpers,
    - a **private** `careers-resumes` bucket (PDF only, 5 MB) that `anon` can
      upload to but not read.
 3. Install the Supabase CLI and link the project, then deploy the functions:
@@ -99,6 +107,7 @@ browser                          Supabase Edge Functions            Razorpay
    ```bash
    supabase link --project-ref <project-ref>
    supabase functions deploy payment-config
+   supabase functions deploy create-application
    supabase functions deploy create-order
    supabase functions deploy verify-payment
    ```

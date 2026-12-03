@@ -225,11 +225,51 @@ export type OrderResponse = {
   key_id: string;
 };
 
+export type PendingApplication = {
+  application_id: string;
+  checkout_token: string;
+  reference: string;
+};
+
+/**
+ * Saves the application as `pending` (with its uploaded resume path) before
+ * any money moves, so a captured payment can always be reconciled.
+ */
+export async function createPendingApplication(input: {
+  resumePath: string;
+  resumeFilename: string;
+  application: {
+    fullName: string;
+    email: string;
+    phone: string;
+    position: string;
+    college: string;
+    currentYear: string;
+    skills: string;
+    linkedin: string;
+    portfolio: string;
+    coverLetter: string;
+  };
+}): Promise<PendingApplication> {
+  return callFunction<PendingApplication>("create-application", {
+    resume_path: input.resumePath,
+    resume_filename: input.resumeFilename,
+    application: input.application,
+  });
+}
+
 export async function createOrder(input: {
+  applicationId: string;
+  checkoutToken: string;
   email: string;
   position: string;
 }): Promise<OrderResponse> {
-  return callFunction<OrderResponse>("create-order", input);
+  return callFunction<OrderResponse>("create-order", {
+    application_id: input.applicationId,
+    checkout_token: input.checkoutToken,
+    email: input.email,
+    position: input.position,
+  });
 }
 
 export { FunctionError };

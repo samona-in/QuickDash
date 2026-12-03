@@ -12,8 +12,12 @@
 --     • ask "has this email applied to this role?" (yes/no only)
 --     • UPLOAD one PDF into the private `careers-resumes` bucket (never read)
 --   It CANNOT insert, read, update or delete an application. Application rows
---   are written only by the `verify-payment` Edge Function with the service
---   role, after the Razorpay signature is verified.
+--   are written only by the Edge Functions with the service role:
+--   `create-application` saves a `pending` row before checkout and
+--   `verify-payment` marks it `paid` after the Razorpay signature is verified.
+--
+-- Run this file AND supabase/pending-applications.sql (the pending flow) when
+-- setting up a fresh project.
 --
 -- After running this:
 --   1. Copy the Project URL and the `anon` public key into the site's build

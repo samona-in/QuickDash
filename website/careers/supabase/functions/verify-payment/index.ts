@@ -9,26 +9,21 @@ import {
   verifyPaymentSignature,
 } from "../_shared/razorpay.ts";
 
-type ApplicationInput = {
-  fullName?: string;
-  email?: string;
-  phone?: string;
-  position?: string;
-  college?: string;
-  currentYear?: string;
-  skills?: string;
-  linkedin?: string;
-  portfolio?: string;
-  coverLetter?: string;
-};
+/**
+ * Confirms a Razorpay payment for an application that was already saved as
+ * `pending` before checkout, then flips it to `paid`.
+ *
+ * Nothing about the applicant is sent from the browser at this point — the
+ * row already exists, so a lost tab or a failed request cannot lose data.
+ * The call is idempotent on the Razorpay payment id.
+ */
 
 type Body = {
   razorpay_order_id?: string;
   razorpay_payment_id?: string;
   razorpay_signature?: string;
-  resume_path?: string;
-  resume_filename?: string;
-  application?: ApplicationInput;
+  application_id?: string;
+  checkout_token?: string;
 };
 
 type Payment = {
@@ -40,63 +35,18 @@ type Payment = {
   captured: boolean;
 };
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
-const URL_RE = /^https?:\/\/[^\s]+\.[^\s]+$/i;
-const RESUME_PATH_RE = /^\d{4}\/\d{2}\/[A-Za-z0-9_-]{5,80}\.pdf$/;
-const CURRENT_YEARS = [
-  "1st year",
-  "2nd year",
-  "3rd year",
-  "4th year",
-  "Final year / Graduating",
-  "Recent graduate",
-  "Postgraduate",
-];
+type PendingRow = {
+  application_id: string;
+  reference: string;
+  position_slug: string;
+  payment_status: string;
+};
 
-function clamp(value: unknown, max: number): string {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
-}
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function newReference(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(6));
-  const id = Array.from(bytes, (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  )
-    .join("")
-    .toUpperCase();
-  return `SAM-${new Date().getFullYear()}-${id}`;
-}
-
-function parseApplication(input: ApplicationInput | undefined) {
-  const values = {
-    fullName: clamp(input?.fullName, 100),
-    email: clamp(input?.email, 254).toLowerCase(),
-    phone: clamp(input?.phone, 32),
-    position: clamp(input?.position, 80),
-    college: clamp(input?.college, 160),
-    currentYear: clamp(input?.currentYear, 40),
-    skills: clamp(input?.skills, 600),
-    linkedin: clamp(input?.linkedin, 300),
-    portfolio: clamp(input?.portfolio, 300),
-    coverLetter: clamp(input?.coverLetter, 3000),
-  };
-
-  const errors: string[] = [];
-
-  if (values.fullName.length < 2) errors.push("fullName");
-  if (!EMAIL_RE.test(values.email)) errors.push("email");
-  const digits = values.phone.replace(/\D/g, "");
-  if (digits.length < 7) errors.push("phone");
-  if (!getJobConfig(values.position)) errors.push("position");
-  if (!values.college) errors.push("college");
-  if (!CURRENT_YEARS.includes(values.currentYear)) errors.push("currentYear");
-  if (!values.skills) errors.push("skills");
-  if (values.linkedin && !URL_RE.test(values.linkedin)) errors.push("linkedin");
-  if (values.portfolio && !URL_RE.test(values.portfolio)) errors.push("portfolio");
-  if (values.coverLetter.length > 3000) errors.push("coverLetter");
-
-  return { values, errors };
-}
+const DUPLICATE_MESSAGE =
+  "An application already exists for this email and role. Contact us with the payment ID for a refund.";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return preflight(req);
@@ -118,13 +68,15 @@ Deno.serve(async (req) => {
   const orderId = (body?.razorpay_order_id ?? "").trim();
   const paymentId = (body?.razorpay_payment_id ?? "").trim();
   const signature = (body?.razorpay_signature ?? "").trim();
-  const resumePath = (body?.resume_path ?? "").trim();
+  const applicationId = (body?.application_id ?? "").trim();
+  const checkoutToken = (body?.checkout_token ?? "").trim();
 
   if (
     !orderId.startsWith("order_") ||
     !paymentId.startsWith("pay_") ||
     !signature ||
-    !RESUME_PATH_RE.test(resumePath)
+    !UUID_RE.test(applicationId) ||
+    checkoutToken.length < 20
   ) {
     return json(req, { error: "invalid_input" }, 400);
   }
@@ -155,38 +107,25 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // Retried requests are safe: if this payment already produced a row, return
-  // its reference instead of creating a second application.
-  const { data: existing, error: existingError } = await supabase
-    .from("career_applications")
-    .select("reference")
-    .eq("razorpay_payment_id", paymentId)
-    .maybeSingle();
+  const { data: pendingData, error: pendingError } = await supabase.rpc(
+    "careers_pending_application",
+    { p_id: applicationId, p_token: checkoutToken },
+  );
 
-  if (existingError) {
-    console.error("[careers] idempotency lookup failed", existingError.message);
+  if (pendingError) {
+    console.error("[careers] pending lookup failed", pendingError.message);
     return json(req, { error: "server_error" }, 500);
   }
-  if (existing?.reference) {
-    return json(req, { reference: existing.reference });
-  }
 
-  const { values, errors } = parseApplication(body?.application);
-  if (errors.length > 0) {
-    console.error("[careers] invalid application after payment", errors);
-    return json(
-      req,
-      {
-        error: "invalid_input",
-        message: "The application details were incomplete.",
-      },
-      422,
-    );
-  }
+  const pending = pendingData as PendingRow | null;
+  const slug = pending?.position_slug;
 
-  const job = getJobConfig(values.position);
-  if (!job) {
-    return json(req, { error: "invalid_input" }, 400);
+  // A retried request has no pending row because the earlier call completed
+  // it; `careers_complete_payment` resolves that case idempotently below.
+  if (slug) {
+    if (!getJobConfig(slug)) {
+      return json(req, { error: "invalid_input" }, 400);
+    }
   }
 
   const paymentResponse = await razorpayFetch<Payment>(
@@ -204,11 +143,7 @@ Deno.serve(async (req) => {
 
   let payment = paymentResponse.data;
 
-  if (
-    payment.order_id !== orderId ||
-    payment.amount !== job.feePaise ||
-    payment.currency !== CURRENCY
-  ) {
+  if (payment.order_id !== orderId || payment.currency !== CURRENCY) {
     return json(
       req,
       {
@@ -219,12 +154,29 @@ Deno.serve(async (req) => {
     );
   }
 
+  if (slug) {
+    const job = getJobConfig(slug)!;
+    if (payment.amount !== job.feePaise) {
+      return json(
+        req,
+        {
+          error: "payment_mismatch",
+          message: "The amount paid does not match this role's fee.",
+        },
+        400,
+      );
+    }
+  }
+
   if (payment.status === "authorized") {
     const capture = await razorpayFetch<Payment>(
       `/payments/${paymentId}/capture`,
       {
         method: "POST",
-        body: JSON.stringify({ amount: job.feePaise, currency: CURRENCY }),
+        body: JSON.stringify({
+          amount: slug ? getJobConfig(slug)!.feePaise : payment.amount,
+          currency: CURRENCY,
+        }),
       },
     );
     if (!capture.ok || !capture.data) {
@@ -244,75 +196,64 @@ Deno.serve(async (req) => {
     );
   }
 
-  const { values, errors } = parseApplication(body?.application);
-  if (errors.length > 0) {
-    console.error("[careers] invalid application after payment", errors);
-    return json(
-      req,
-      {
-        error: "invalid_input",
-        message: "The application details were incomplete.",
-      },
-      422,
-    );
+  const { data: completed, error: completeError } = await supabase.rpc(
+    "careers_complete_payment",
+    {
+      p_id: applicationId,
+      p_token: checkoutToken,
+      p_payment_id: paymentId,
+      p_order_id: orderId,
+      p_amount: payment.amount,
+      p_currency: payment.currency,
+    },
+  );
+
+  if (completeError) {
+    console.error("[careers] completion failed", completeError.message);
+    return json(req, { error: "server_error" }, 500);
   }
 
-  const resumeFilename =
-    clamp(body?.resume_filename, 200).replace(/[\\/]/g, "-") || "resume.pdf";
+  const row = (Array.isArray(completed) ? completed[0] : completed) as {
+    result?: string;
+    reference?: string;
+  } | null;
 
-  const reference = newReference();
+  if (!row?.result) {
+    console.error("[careers] completion returned no result");
+    return json(req, { error: "server_error" }, 500);
+  }
 
-  const { error: insertError } = await supabase
-    .from("career_applications")
-    .insert({
-      reference,
-      full_name: values.fullName,
-      email: values.email,
-      phone: values.phone,
-      position_slug: values.position,
-      position_title: JOBS[values.position],
-      college: values.college,
-      current_year: values.currentYear,
-      skills: values.skills,
-      linkedin_url: values.linkedin || null,
-      portfolio_url: values.portfolio || null,
-      cover_letter: values.coverLetter,
-      resume_path: resumePath,
-      resume_filename: resumeFilename,
-      status: "new",
-      payment_status: "paid",
-      payment_amount: payment.amount,
-      payment_currency: payment.currency,
-      razorpay_order_id: orderId,
-      razorpay_payment_id: paymentId,
-      paid_at: new Date().toISOString(),
-    });
-
-  if (insertError) {
-    console.error("[careers] insert failed", insertError.code);
-
-    // The payment is real; keep the resume so staff can reconcile manually.
-    if (insertError.code === "23505") {
+  switch (row.result) {
+    case "ok":
+      return json(req, { reference: row.reference });
+    case "duplicate":
+      return json(req, { error: "duplicate", message: DUPLICATE_MESSAGE }, 409);
+    case "already_paid":
       return json(
         req,
         {
-          error: "duplicate",
+          error: "already_paid",
           message:
-            "An application already exists for this email and role. Contact us with the payment ID for a refund.",
+            "This application was already completed with a different payment.",
         },
         409,
       );
-    }
-
-    return json(
-      req,
-      {
-        error: "server_error",
-        message: "The application could not be saved.",
-      },
-      500,
-    );
+    case "payment_reused":
+      return json(
+        req,
+        {
+          error: "payment_reused",
+          message: "This payment is already attached to another application.",
+        },
+        409,
+      );
+    case "not_found":
+      return json(
+        req,
+        { error: "application_not_found", message: "Application not found." },
+        404,
+      );
+    default:
+      return json(req, { error: "server_error" }, 500);
   }
-
-  return json(req, { reference });
 });

@@ -4,6 +4,7 @@ import { validateApplication, type ApplicationErrors } from "@/lib/application";
 import { META } from "@/lib/site";
 import {
   createOrder,
+  createPendingApplication,
   fetchPaymentConfig,
   openCheckout,
   type CheckoutResult,
@@ -27,7 +28,7 @@ export type SubmitResult =
       status?: number;
       /** The applicant closed the Razorpay window without paying. */
       cancelled?: boolean;
-      /** Payment succeeded but the application row could not be saved. */
+      /** Payment succeeded but the application could not be marked paid. */
       paid?: boolean;
       paymentId?: string;
     };
@@ -41,10 +42,13 @@ const DUPLICATE_MESSAGE =
 const UNAVAILABLE_MESSAGE = `Applications are temporarily unavailable. Please try again in a moment, or email your resume to ${META.email}.`;
 
 const CANCELLED_MESSAGE =
-  "Payment cancelled. Your application was not submitted and you were not charged.";
+  "Payment cancelled — you were not charged. Your details are saved, so you can pick this role again whenever you are ready.";
+
+const UPLOAD_MESSAGE =
+  "We could not upload your resume, so no payment was taken. Check your connection and try again.";
 
 const PAID_UNSAVED_MESSAGE = (paymentId: string) =>
-  `Your payment was received, but we could not save your application. Email us at ${META.email} with payment ID ${paymentId} and we will finish it from our side.`;
+  `Your payment was received and your application details are saved, but we could not confirm it automatically. Email us at ${META.email} with payment ID ${paymentId} and we will finish it from our side.`;
 
 const PAID_DUPLICATE_MESSAGE = (paymentId: string) =>
   `Your payment was received, but this email already has an application for this role. Email us at ${META.email} with payment ID ${paymentId} and we will resolve it.`;
@@ -56,8 +60,24 @@ function slugifyFilename(name: string): string {
       .replace(/\.pdf$/i, "")
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || "resume"
+      .slice(0, 30) || "resume"
   );
+}
+
+function randomId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+  return Array.from({ length: 4 }, () =>
+    Math.random().toString(16).slice(2, 10),
+  ).join("");
+}
+
+function resumePathFor(paymentOrRandomId: string, resumeName: string): string {
+  const now = new Date();
+  const folder = `${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+  const safeId = paymentOrRandomId.replace(/[^a-zA-Z0-9_-]/g, "");
+  return `${folder}/${safeId}-${slugifyFilename(resumeName)}.pdf`;
 }
 
 async function uploadResume(
@@ -84,10 +104,13 @@ async function uploadResume(
 }
 
 /**
- * Validates the form, takes payment through Razorpay, uploads the resume, then
- * asks the `verify-payment` Edge Function to confirm the signature and create
- * the application row. Success is only reported once that insert is confirmed —
- * a paid-but-unsaved payment is surfaced honestly with its payment ID.
+ * Validates the form, uploads the resume, saves the application as `pending`,
+ * takes payment through Razorpay, then asks `verify-payment` to confirm the
+ * signature and mark the row paid.
+ *
+ * The row and resume exist before checkout, so a closed tab, a browser crash,
+ * or a failed verification can never lose a captured payment. Success is only
+ * reported once the payment is verified and the row is marked paid.
  */
 export async function submitApplication(
   formData: FormData,
@@ -161,9 +184,45 @@ export async function submitApplication(
 
   onPhase?.("starting");
 
+  // 1. Upload the resume first, under a path that does not depend on payment.
+  const resumePath = resumePathFor(randomId(), resume.name);
+  const uploadError = await uploadResume(supabase, resumePath, resume);
+  if (uploadError) {
+    return { ok: false, message: UPLOAD_MESSAGE };
+  }
+
+  // 2. Persist the application as pending before any money moves.
+  let pending;
+  try {
+    pending = await createPendingApplication({
+      resumePath,
+      resumeFilename: resume.name,
+      application: {
+        fullName: values.fullName,
+        email: values.email,
+        phone: values.phone,
+        position: values.position,
+        college: values.college,
+        currentYear: values.currentYear,
+        skills: values.skills,
+        linkedin: values.linkedin,
+        portfolio: values.portfolio,
+        coverLetter: values.coverLetter,
+      },
+    });
+  } catch (error) {
+    if (error instanceof FunctionError && error.code === "duplicate") {
+      return { ok: false, message: DUPLICATE_MESSAGE, status: 409 };
+    }
+    return { ok: false, message: UNAVAILABLE_MESSAGE };
+  }
+
+  // 3. Create the Razorpay order for this pending application.
   let order;
   try {
     order = await createOrder({
+      applicationId: pending.application_id,
+      checkoutToken: pending.checkout_token,
       email: values.email,
       position: values.position,
     });
@@ -210,44 +269,18 @@ export async function submitApplication(
 
   onPhase?.("saving");
 
-  const now = new Date();
-  const folder = `${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
-  const resumePath = `${folder}/${paymentId.replace(/[^a-zA-Z0-9_-]/g, "")}-${slugifyFilename(resume.name)}.pdf`;
-
-  const uploadError = await uploadResume(supabase, resumePath, resume);
-  if (uploadError) {
-    return {
-      ok: false,
-      paid: true,
-      paymentId,
-      message: PAID_UNSAVED_MESSAGE(paymentId),
-    };
-  }
-
   try {
     const verified = await callFunction<{ reference: string }>("verify-payment", {
       razorpay_order_id: payment.razorpay_order_id,
       razorpay_payment_id: payment.razorpay_payment_id,
       razorpay_signature: payment.razorpay_signature,
-      resume_path: resumePath,
-      resume_filename: resume.name,
-      application: {
-        fullName: values.fullName,
-        email: values.email,
-        phone: values.phone,
-        position: values.position,
-        college: values.college,
-        currentYear: values.currentYear,
-        skills: values.skills,
-        linkedin: values.linkedin,
-        portfolio: values.portfolio,
-        coverLetter: values.coverLetter,
-      },
+      application_id: pending.application_id,
+      checkout_token: pending.checkout_token,
     });
 
     return {
       ok: true,
-      reference: verified.reference,
+      reference: verified.reference ?? pending.reference,
       paymentId,
       message: SUCCESS_MESSAGE,
     };

@@ -9,11 +9,17 @@ import {
   razorpayFetch,
 } from "../_shared/razorpay.ts";
 
-type Body = { email?: string; position?: string };
+type Body = {
+  application_id?: string;
+  checkout_token?: string;
+  email?: string;
+  position?: string;
+};
 
 type Order = { id: string; amount: number; currency: string; status: string };
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return preflight(req);
@@ -32,16 +38,21 @@ Deno.serve(async (req) => {
   }
 
   const body = await readJson<Body>(req);
-  const email = (body?.email ?? "").trim().toLowerCase();
+  const applicationId = (body?.application_id ?? "").trim();
+  const checkoutToken = (body?.checkout_token ?? "").trim();
   const position = (body?.position ?? "").trim();
 
+  if (!UUID_RE.test(applicationId) || checkoutToken.length < 20) {
+    return json(req, { error: "invalid_input" }, 400);
+  }
+
   const job = getJobConfig(position);
-  if (!EMAIL_RE.test(email) || !job) {
+  if (!job) {
     return json(
       req,
       {
         error: "invalid_input",
-        message: "Enter a valid email address and choose an open role.",
+        message: "Choose an open role before paying.",
       },
       400,
     );
@@ -57,28 +68,34 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // Refuse to create an order for someone who already applied to this role, so
-  // nobody is charged twice.
-  const { data: exists, error: existsError } = await supabase.rpc(
-    "careers_application_exists",
-    { p_email: email, p_slug: position },
+  // The order belongs to a pending application, not to whatever the browser
+  // claims. This also stops anyone from opening a checkout for a role they
+  // never submitted details for.
+  const { data: pending, error: pendingError } = await supabase.rpc(
+    "careers_pending_application",
+    { p_id: applicationId, p_token: checkoutToken },
   );
 
-  if (existsError) {
-    console.error("[careers] duplicate lookup failed", existsError.message);
+  if (pendingError) {
+    console.error("[careers] pending lookup failed", pendingError.message);
     return json(req, { error: "server_error" }, 500);
   }
 
-  if (exists === true) {
+  const intent = pending as { position_slug?: string; payment_status?: string } | null;
+
+  if (!intent || intent.payment_status !== "pending") {
     return json(
       req,
       {
-        error: "duplicate",
-        message:
-          "An application from this email already exists for this role.",
+        error: "application_not_found",
+        message: "This application is no longer awaiting payment.",
       },
       409,
     );
+  }
+
+  if (intent.position_slug !== position) {
+    return json(req, { error: "invalid_input" }, 400);
   }
 
   const receipt = `careers_${Date.now().toString(36)}`;
@@ -88,7 +105,11 @@ Deno.serve(async (req) => {
       amount: job.feePaise,
       currency: CURRENCY,
       receipt,
-      notes: { email, position },
+      notes: {
+        email: (body?.email ?? "").trim().toLowerCase(),
+        position,
+        application_id: applicationId,
+      },
     }),
   });
 
