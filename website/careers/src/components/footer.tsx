@@ -132,22 +132,24 @@ export function CareersFooter() {
         <div className="mt-14 flex flex-col gap-4 border-t border-[var(--c-line)] pt-6 text-[11.5px] text-[var(--c-muted)] sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 SAMONA. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a
-              href="https://samona.in/privacy-policy"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/privacy-policy"
               className="transition-colors hover:text-[var(--c-ink)]"
             >
               Privacy Policy
-            </a>
-            <a
-              href="https://samona.in/terms-and-conditions"
-              target="_blank"
-              rel="noopener noreferrer"
+            </Link>
+            <Link
+              href="/terms-and-conditions"
               className="transition-colors hover:text-[var(--c-ink)]"
             >
               Terms & Conditions
-            </a>
+            </Link>
+            <Link
+              href="/refund-policy"
+              className="transition-colors hover:text-[var(--c-ink)]"
+            >
+              Refund Policy
+            </Link>
             <a
               href="https://samona.in"
               target="_blank"

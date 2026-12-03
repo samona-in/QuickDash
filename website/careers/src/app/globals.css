@@ -160,3 +160,69 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Long-form legal pages */
+.c-legal-prose {
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--c-muted);
+}
+
+.c-legal-prose p + p {
+  margin-top: 1rem;
+}
+
+.c-legal-prose h3 {
+  margin-top: 1.6rem;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--c-ink);
+}
+
+.c-legal-prose h3:first-child {
+  margin-top: 0;
+}
+
+.c-legal-prose ul,
+.c-legal-prose ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 1rem 0;
+  padding-left: 1.35rem;
+}
+
+.c-legal-prose ul {
+  list-style: disc;
+}
+
+.c-legal-prose ol {
+  list-style: decimal;
+}
+
+.c-legal-prose li::marker {
+  color: #a5a49f;
+}
+
+.c-legal-prose strong {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+
+.c-legal-prose a {
+  color: var(--c-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.c-legal-prose a:hover {
+  color: var(--c-blue-deep);
+}
+
+.c-legal-prose a:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--c-blue);
+  outline-offset: 2px;
+}

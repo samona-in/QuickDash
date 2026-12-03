@@ -19,6 +19,25 @@ export const META = {
   address: "Vijayawada, Andhra Pradesh, India",
 } as const;
 
+/** Confirmed business details for the careers site's legal pages. */
+export const LEGAL = {
+  name: "SAMONA",
+  structure: "Sole Proprietorship",
+  proprietor: "Nangana Mohanrao",
+  udyamNumber: "UDYAM-AP-20-0114242",
+  addressLines: [
+    "D No. 32-9-2/1, Amaravati Foundation Office",
+    "Madhu Gardens, Dasari Lingiah Street",
+    "Vijayawada, NTR District, Andhra Pradesh – 520010, India",
+  ],
+  email: "careers@samona.in",
+  grievanceOfficer: "Nangana Mohanrao (registered proprietor)",
+  jurisdiction: "Vijayawada, Andhra Pradesh, India",
+} as const;
+
+export const LEGAL_LAST_UPDATED = "2026-12-03";
+export const LEGAL_LAST_UPDATED_LABEL = "3 December 2026";
+
 export const OG_IMAGE = {
   url: `${SITE_URL}/og.png`,
   width: 1200,

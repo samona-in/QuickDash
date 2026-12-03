@@ -765,8 +765,19 @@ export function ApplyForm({ defaultPosition }: { defaultPosition?: string }) {
             email us with your payment ID and we will sort it out.
           </p>
           <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--c-muted)]">
-            By applying you agree that SAMONA may use your details to review this
-            application. We do not share your resume with third parties.
+            By applying you agree to our{" "}
+            <Link href="/terms-and-conditions" className="underline underline-offset-2 hover:text-[var(--c-ink)]">
+              Terms &amp; Conditions
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy-policy" className="underline underline-offset-2 hover:text-[var(--c-ink)]">
+              Privacy Policy
+            </Link>
+            . Fees are subject to our{" "}
+            <Link href="/refund-policy" className="underline underline-offset-2 hover:text-[var(--c-ink)]">
+              Refund Policy
+            </Link>
+            .
           </p>
         </div>
 
