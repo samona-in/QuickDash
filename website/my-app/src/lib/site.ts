@@ -16,7 +16,7 @@ export const LEGAL = {
     "Madhu Gardens, Dasari Lingiah Street",
     "Vijayawada, NTR District, Andhra Pradesh – 520010, India",
   ],
-  contactEmail: "samona.official9@gmail.com",
+  contactEmail: "support@samona.in",
   contactPhone: "+91 8143 92 9696",
   contactPhoneHref: "tel:+918143929696",
   supportHours: "9:00 AM – 6:00 PM IST, Mon–Sat",
