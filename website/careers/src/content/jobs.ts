@@ -20,7 +20,10 @@ export type Job = {
   learn: string[];
   postedAt: string;
   validThrough: string;
+  /** What the applicant pays today. Server-authoritative. */
   applicationFeePaise: number;
+  /** Original/list price shown struck through; equal to the fee when there is no discount. */
+  listFeePaise: number;
 };
 
 /**
@@ -67,6 +70,7 @@ export const jobs: Job[] = [
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
     applicationFeePaise: 99900,
+    listFeePaise: 149900,
   },
   {
     slug: "android-developer-intern",
@@ -107,6 +111,7 @@ export const jobs: Job[] = [
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
     applicationFeePaise: 99900,
+    listFeePaise: 149900,
   },
   {
     slug: "flutter-developer-intern",
@@ -147,6 +152,7 @@ export const jobs: Job[] = [
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
     applicationFeePaise: 99900,
+    listFeePaise: 149900,
   },
   {
     slug: "full-stack-web-developer-intern",
@@ -186,7 +192,90 @@ export const jobs: Job[] = [
     ],
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
+    applicationFeePaise: 149900,
+    listFeePaise: 249900,
+  },
+  {
+    slug: "frontend-developer-intern",
+    title: "Frontend Developer Intern",
+    department: "Engineering",
+    category: "technology",
+    type: "Internship",
+    location: "Vijayawada, India",
+    workMode: "Hybrid",
+    shortDescription: "Build the interfaces customers use every day with React, Next.js, and TypeScript.",
+    summary: "You will turn designs and product ideas into fast, accessible interfaces across the SAMONA customer and partner web apps. This is a hands-on frontend role: you will own components, handle real loading and error states, and care about how the page feels on a slow phone, not just on your laptop.",
+    responsibilities: [
+      "Build responsive, accessible features with React, Next.js, and TypeScript.",
+      "Translate Figma designs into reusable components and consistent layout patterns.",
+      "Connect interfaces to APIs and handle loading, empty, and failure states honestly.",
+      "Improve page performance and fix layout issues on small screens.",
+      "Review your own and others' pull requests with clear, kind feedback.",
+    ],
+    skills: [
+      "Working knowledge of JavaScript or TypeScript.",
+      "Familiarity with React and component-based UI.",
+      "Solid understanding of HTML, CSS, and responsive layout.",
+      "Comfort with Git and browser developer tools.",
+      "An eye for detail in spacing, type, and interaction states.",
+    ],
+    preferred: [
+      "Experience with Next.js and Tailwind CSS.",
+      "Awareness of web accessibility (WCAG) basics.",
+      "Understanding of Core Web Vitals and performance budgets.",
+      "A deployed project you can walk us through.",
+    ],
+    learn: [
+      "How to ship production UI without breaking edge cases.",
+      "How to make interfaces accessible by default.",
+      "How to debug a real user-facing performance problem.",
+      "How to work with design and backend engineers in one loop.",
+    ],
+    postedAt: "2026-12-03",
+    validThrough: "2027-06-30",
     applicationFeePaise: 99900,
+    listFeePaise: 149900,
+  },
+  {
+    slug: "backend-developer-intern",
+    title: "Backend Developer Intern",
+    department: "Engineering",
+    category: "technology",
+    type: "Internship",
+    location: "Vijayawada, India",
+    workMode: "Hybrid",
+    shortDescription: "Design APIs, model data, and build the services behind SAMONA's products.",
+    summary: "You will work on the server side of SAMONA — APIs, data models, background jobs, and the integrations that keep bookings and payments reliable. This role suits someone who likes thinking about correctness, failure modes, and what happens when a request is retried.",
+    responsibilities: [
+      "Build and document REST APIs used by the web and mobile apps.",
+      "Model data in PostgreSQL and write queries that stay fast as data grows.",
+      "Handle authentication, validation, and idempotency correctly.",
+      "Write background jobs and integrations with third-party services.",
+      "Debug production issues using logs and reproducible tests.",
+    ],
+    skills: [
+      "Working knowledge of JavaScript, TypeScript, Python, or Go.",
+      "Understanding of REST APIs and HTTP fundamentals.",
+      "Basic SQL and relational data modelling.",
+      "Comfort with Git and reading logs.",
+      "Ability to explain trade-offs in a simple way.",
+    ],
+    preferred: [
+      "Experience with Node.js and PostgreSQL.",
+      "Familiarity with Supabase, Prisma, or similar tools.",
+      "Understanding of webhooks, queues, and retries.",
+      "Exposure to testing and CI/CD.",
+    ],
+    learn: [
+      "How to design an API that other engineers can use safely.",
+      "How to make write operations idempotent and recoverable.",
+      "How to investigate a production bug without guessing.",
+      "How to keep a database fast as it grows.",
+    ],
+    postedAt: "2026-12-03",
+    validThrough: "2027-06-30",
+    applicationFeePaise: 99900,
+    listFeePaise: 149900,
   },
   {
     slug: "digital-marketing-intern",
@@ -227,6 +316,7 @@ export const jobs: Job[] = [
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
     applicationFeePaise: 99900,
+    listFeePaise: 149900,
   },
   {
     slug: "business-development-intern",
@@ -267,6 +357,7 @@ export const jobs: Job[] = [
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
     applicationFeePaise: 99900,
+    listFeePaise: 149900,
   },
   {
     slug: "operations-intern",
@@ -307,6 +398,7 @@ export const jobs: Job[] = [
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
     applicationFeePaise: 99900,
+    listFeePaise: 149900,
   },
   {
     slug: "human-resources-intern",
@@ -347,6 +439,7 @@ export const jobs: Job[] = [
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
     applicationFeePaise: 99900,
+    listFeePaise: 149900,
   },
   {
     slug: "content-social-media-intern",
@@ -387,6 +480,7 @@ export const jobs: Job[] = [
     postedAt: "2026-11-10",
     validThrough: "2027-06-30",
     applicationFeePaise: 99900,
+    listFeePaise: 149900,
   },
   {
     slug: "payment-flow-test-intern",
@@ -416,6 +510,7 @@ export const jobs: Job[] = [
     postedAt: "2026-12-03",
     validThrough: "2027-12-31",
     applicationFeePaise: 100,
+    listFeePaise: 100,
   },
 ];
 

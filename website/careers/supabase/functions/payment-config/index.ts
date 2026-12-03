@@ -21,10 +21,14 @@ Deno.serve((req) => {
   const fees = Object.fromEntries(
     Object.entries(JOBS).map(([slug, job]) => [slug, job.feePaise]),
   );
+  const listFees = Object.fromEntries(
+    Object.entries(JOBS).map(([slug, job]) => [slug, job.listFeePaise]),
+  );
 
   return json(req, {
     fee_paise: DEFAULT_FEE_PAISE,
     fees,
+    list_fees: listFees,
     currency: CURRENCY,
     key_id: RAZORPAY_KEY_ID || null,
     configured: razorpayConfigured(),

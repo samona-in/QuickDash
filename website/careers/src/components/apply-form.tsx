@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { getJob, jobOptions } from "@/content/jobs";
+import { FeePrice } from "@/components/fee-price";
 import {
   CURRENT_YEAR_OPTIONS,
   MAX_COVER_LETTER_CHARS,
@@ -135,12 +136,17 @@ export function ApplyForm({ defaultPosition }: { defaultPosition?: string }) {
   const [dragging, setDragging] = useState(false);
   const [coverCount, setCoverCount] = useState(0);
   const [feeByRole, setFeeByRole] = useState<Record<string, number>>({});
+  const [listFeeByRole, setListFeeByRole] = useState<Record<string, number>>({});
   const [selectedRole, setSelectedRole] = useState<string>(defaultPosition ?? "");
   const [paymentUnavailable, setPaymentUnavailable] = useState(false);
   const feePaise =
     (selectedRole ? feeByRole[selectedRole] : undefined) ??
     (selectedRole ? getJob(selectedRole)?.applicationFeePaise : undefined) ??
     DEFAULT_FEE_PAISE;
+
+  const listFeePaise =
+    (selectedRole ? listFeeByRole[selectedRole] : undefined) ??
+    (selectedRole ? getJob(selectedRole)?.listFeePaise : undefined);
 
   const errors = state.status === "error" ? state.errors : undefined;
   const submitting = state.status === "submitting";
@@ -168,6 +174,7 @@ export function ApplyForm({ defaultPosition }: { defaultPosition?: string }) {
         return;
       }
       setFeeByRole(config.fees ?? {});
+      setListFeeByRole(config.listFees ?? {});
       if (config.configured === false) setPaymentUnavailable(true);
     });
     return () => {
@@ -758,7 +765,12 @@ export function ApplyForm({ defaultPosition }: { defaultPosition?: string }) {
         <div className="max-w-sm">
           <p className="flex items-center gap-2 text-[13px] font-semibold text-[var(--c-ink)]">
             <CreditCard className="size-4 text-[var(--c-blue)]" aria-hidden />
-            Application fee {formatINR(feePaise)}
+            Application fee{" "}
+            <FeePrice
+              amountPaise={feePaise}
+              listPaise={listFeePaise}
+              listClassName="text-[11.5px]"
+            />
           </p>
           <p className="mt-1.5 text-[11.5px] leading-relaxed text-[var(--c-muted)]">
             Paid securely via Razorpay when you submit. If a payment goes wrong,

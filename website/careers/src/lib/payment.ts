@@ -25,6 +25,8 @@ export const DEFAULT_FEE_PAISE = (() => {
 export type PaymentConfig = {
   feePaise: number;
   fees: Record<string, number>;
+  /** Struck-through list price per role; display only. */
+  listFees: Record<string, number>;
   currency: string;
   keyId: string | null;
   configured: boolean;
@@ -47,6 +49,7 @@ async function loadConfig(): Promise<PaymentConfig | null> {
     const data = await callFunction<{
       fee_paise: number;
       fees?: Record<string, number>;
+      list_fees?: Record<string, number>;
       currency: string;
       key_id: string | null;
       configured: boolean;
@@ -54,6 +57,8 @@ async function loadConfig(): Promise<PaymentConfig | null> {
 
     const fees =
       data.fees && typeof data.fees === "object" ? data.fees : {};
+    const listFees =
+      data.list_fees && typeof data.list_fees === "object" ? data.list_fees : {};
 
     return {
       feePaise:
@@ -61,6 +66,7 @@ async function loadConfig(): Promise<PaymentConfig | null> {
           ? Math.round(data.fee_paise)
           : DEFAULT_FEE_PAISE,
       fees,
+      listFees,
       currency: data.currency || CURRENCY,
       keyId: data.key_id,
       configured: Boolean(data.configured),
