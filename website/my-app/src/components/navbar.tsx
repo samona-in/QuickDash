@@ -11,7 +11,6 @@ const links = [
   { label: "Services", href: "/#services" },
   { label: "How it works", href: "/#how-it-works" },
   { label: "For professionals", href: "/#professionals" },
-  { label: "Careers", href: "https://careers.samona.in", external: true },
 ];
 
 export function Navbar() {

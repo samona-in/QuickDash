@@ -15,7 +15,6 @@ const columns = [
     links: [
       { label: "About", href: "#" },
       { label: "Contact", href: "/contact" },
-      { label: "Careers", href: "https://careers.samona.in", external: true },
     ],
   },
   {
