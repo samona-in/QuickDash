@@ -19,8 +19,7 @@ export const termsSections: LegalSection[] = [
         </p>
         <p>
           The Careers Site is operated by {LEGAL.name}, a{" "}
-          {LEGAL.structure.toLowerCase()} registered in India under Udyam
-          registration number {LEGAL.udyamNumber}. In these Terms,
+          {LEGAL.structure.toLowerCase()} based in India. In these Terms,
           &ldquo;SAMONA&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, and
           &ldquo;our&rdquo; refer to {LEGAL.name}.
         </p>

@@ -10,8 +10,7 @@ export const privacySections: LegalSection[] = [
       <>
         <p>
           This Privacy Policy explains how {LEGAL.name}, a{" "}
-          {LEGAL.structure.toLowerCase()} registered in India under Udyam
-          registration number {LEGAL.udyamNumber}, handles personal information
+          {LEGAL.structure.toLowerCase()} based in India, handles personal information
           when you use the SAMONA Careers website at{" "}
           <a href="https://careers.samona.in">careers.samona.in</a>, browse open
           roles, submit an application, or pay an application fee.

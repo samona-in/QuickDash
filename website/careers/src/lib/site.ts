@@ -23,15 +23,13 @@ export const META = {
 export const LEGAL = {
   name: "SAMONA",
   structure: "Sole Proprietorship",
-  proprietor: "Nangana Mohanrao",
-  udyamNumber: "UDYAM-AP-20-0114242",
   addressLines: [
     "D No. 32-9-2/1, Amaravati Foundation Office",
     "Madhu Gardens, Dasari Lingiah Street",
     "Vijayawada, NTR District, Andhra Pradesh – 520010, India",
   ],
   email: "careers@samona.in",
-  grievanceOfficer: "Nangana Mohanrao (registered proprietor)",
+  grievanceOfficer: "SAMONA Careers Support",
   jurisdiction: "Vijayawada, Andhra Pradesh, India",
 } as const;
 
