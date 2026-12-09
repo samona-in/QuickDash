@@ -30,7 +30,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { appCategories, ScreenHome } from "@/components/app-screens";
+import { appCategories, ScreenHome, ScreenProHome } from "@/components/app-screens";
 import { PhoneFrame } from "@/components/ui/phone-frame";
 
 type HeroSlide = {
@@ -500,40 +500,84 @@ export function Hero() {
 
           <div className="relative flex flex-col items-center">
             <motion.div
-              initial={{ opacity: 0, y: 28, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{
-                duration: 0.75,
-                delay: 0.24,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="relative z-10 w-full max-w-[344px]"
+              initial={{ opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 w-full"
             >
-              {/* Scroll parallax lives on its own layer so the entrance and
-                  float animations above can keep their own transforms. */}
-              <motion.div
-                style={parallaxOn ? { y: phoneY, scale: phoneScale } : undefined}
-                className="relative"
-              >
-                {/* soft platform shadow */}
+              <motion.div style={parallaxOn ? { y: phoneY, scale: phoneScale } : undefined}>
                 <div
-                  aria-hidden
-                  className="absolute -inset-x-8 -bottom-8 h-16 rounded-[50%] bg-ink/[0.12] blur-2xl"
-                />
-                <motion.div
-                  animate={reduce ? undefined : { y: [0, -8, 0] }}
-                  transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+                  className="relative mx-auto flex max-w-[820px] items-end justify-center pb-6"
+                  style={{ perspective: "1800px" }}
                 >
-                  <PhoneFrame shell="bg-[#f1f4f9]" flush>
-                    <ScreenHome />
-                  </PhoneFrame>
-                </motion.div>
+                  {/* floor shadow */}
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute bottom-0 left-1/2 h-20 w-[min(760px,95%)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(25,25,24,0.22),rgba(25,25,24,0.06)_45%,transparent_72%)] blur-md"
+                  />
+
+                  {/* Customer app — left wing of the V */}
+                  <motion.div
+                    animate={reduce ? undefined : { y: [0, -8, 0] }}
+                    transition={{ duration: 8.5, repeat: Infinity, ease: "easeInOut" }}
+                    className="relative z-10 w-[46%] max-w-[330px] min-w-[168px]"
+                    style={{ transformStyle: "preserve-3d" }}
+                  >
+                    <div
+                      className="relative"
+                      style={{
+                        transform:
+                          "rotateY(26deg) rotateX(6deg) rotateZ(-2.5deg) translateX(10%) translateY(2%)",
+                        transformStyle: "preserve-3d",
+                      }}
+                    >
+                      <div className="pointer-events-none absolute -inset-3 -z-10 rounded-[3.4rem] bg-accent/10 blur-2xl" />
+                      <PhoneFrame shell="bg-[#f1f4f9]" flush screenHeight={620} className="!w-full">
+                        <ScreenHome />
+                      </PhoneFrame>
+                      <div className="mt-4 flex justify-center">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-line/80 bg-white/90 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.01em] text-ink shadow-sm backdrop-blur-sm">
+                          <span className="size-1.5 rounded-full bg-accent" aria-hidden />
+                          Customer app
+                        </span>
+                      </div>
+                    </div>
+                  </motion.div>
+
+                  {/* Pro app — right wing of the V */}
+                  <motion.div
+                    animate={reduce ? undefined : { y: [0, -10, 0] }}
+                    transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+                    className="relative z-20 -ml-[7%] w-[46%] max-w-[330px] min-w-[168px] sm:-ml-[5%]"
+                    style={{ transformStyle: "preserve-3d" }}
+                  >
+                    <div
+                      className="relative"
+                      style={{
+                        transform:
+                          "rotateY(-26deg) rotateX(6deg) rotateZ(2.5deg) translateX(-10%) translateY(-1%)",
+                        transformStyle: "preserve-3d",
+                      }}
+                    >
+                      <div className="pointer-events-none absolute -inset-3 -z-10 rounded-[3.4rem] bg-accent-deep/10 blur-2xl" />
+                      <PhoneFrame shell="bg-white" flush screenHeight={620} className="!w-full">
+                        <ScreenProHome />
+                      </PhoneFrame>
+                      <div className="mt-4 flex justify-center">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-accent/15 bg-accent-soft/90 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.01em] text-accent-deep shadow-sm backdrop-blur-sm">
+                          <span className="size-1.5 rounded-full bg-accent-deep" aria-hidden />
+                          Pro app
+                        </span>
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
               </motion.div>
             </motion.div>
 
-            {/* Floating product moments, arranged around the device. */}
+            {/* Floating product moments, arranged around the V composition. */}
             <FloatingCard
-              className="top-[17%] left-0 hidden lg:block"
+              className="top-[10%] -left-2 hidden xl:block"
               delay={0.4}
               duration={9}
               parallax={parallaxOn ? professionalY : undefined}
@@ -542,7 +586,7 @@ export function Hero() {
             </FloatingCard>
 
             <FloatingCard
-              className="top-[29%] right-0 hidden lg:block"
+              className="top-[18%] -right-2 hidden xl:block"
               delay={0.55}
               duration={7.5}
               drift={9}
@@ -552,7 +596,7 @@ export function Hero() {
             </FloatingCard>
 
             <FloatingCard
-              className="bottom-[17%] left-[2%] hidden lg:block"
+              className="bottom-[18%] left-0 hidden xl:block"
               delay={0.6}
               duration={8.5}
               drift={9}
@@ -562,7 +606,7 @@ export function Hero() {
             </FloatingCard>
 
             <FloatingCard
-              className="right-[2%] bottom-[9%] hidden lg:block"
+              className="right-0 bottom-[10%] hidden xl:block"
               delay={0.72}
               duration={7}
               parallax={parallaxOn ? paymentY : undefined}
@@ -570,11 +614,10 @@ export function Hero() {
               <PaymentCard />
             </FloatingCard>
 
-            {/* On phones the cards would crowd the device, so one detail strip
-                sits directly under it instead. */}
+            {/* On smaller screens the cards would crowd the devices. */}
             <motion.div
               {...item(0.5)}
-              className={`relative z-20 mt-4 flex lg:hidden ${cardShell}`}
+              className={`relative z-20 mt-2 flex xl:hidden ${cardShell}`}
             >
               <TrackingDetails />
             </motion.div>
