@@ -507,27 +507,27 @@ export function Hero() {
             >
               <motion.div style={parallaxOn ? { y: phoneY, scale: phoneScale } : undefined}>
                 <div
-                  className="relative mx-auto flex max-w-[820px] items-end justify-center pb-6"
+                  className="relative mx-auto flex max-w-[980px] items-end justify-center pb-6"
                   style={{ perspective: "1800px" }}
                 >
                   {/* floor shadow */}
                   <div
                     aria-hidden
-                    className="pointer-events-none absolute bottom-0 left-1/2 h-20 w-[min(760px,95%)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(25,25,24,0.22),rgba(25,25,24,0.06)_45%,transparent_72%)] blur-md"
+                    className="pointer-events-none absolute bottom-0 left-1/2 h-20 w-[min(860px,95%)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(25,25,24,0.22),rgba(25,25,24,0.06)_45%,transparent_72%)] blur-md"
                   />
 
                   {/* Customer app — left wing of the V */}
                   <motion.div
                     animate={reduce ? undefined : { y: [0, -8, 0] }}
                     transition={{ duration: 8.5, repeat: Infinity, ease: "easeInOut" }}
-                    className="relative z-10 w-[46%] max-w-[330px] min-w-[168px]"
+                    className="relative z-10 w-[44%] max-w-[330px] min-w-[160px]"
                     style={{ transformStyle: "preserve-3d" }}
                   >
                     <div
                       className="relative"
                       style={{
                         transform:
-                          "rotateY(26deg) rotateX(6deg) rotateZ(-2.5deg) translateX(10%) translateY(2%)",
+                          "rotateY(22deg) rotateX(6deg) rotateZ(-2deg) translateX(2%) translateY(2%)",
                         transformStyle: "preserve-3d",
                       }}
                     >
@@ -548,14 +548,14 @@ export function Hero() {
                   <motion.div
                     animate={reduce ? undefined : { y: [0, -10, 0] }}
                     transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
-                    className="relative z-20 -ml-[7%] w-[46%] max-w-[330px] min-w-[168px] sm:-ml-[5%]"
+                    className="relative z-20 -ml-[2%] w-[44%] max-w-[330px] min-w-[160px] sm:ml-[1%]"
                     style={{ transformStyle: "preserve-3d" }}
                   >
                     <div
                       className="relative"
                       style={{
                         transform:
-                          "rotateY(-26deg) rotateX(6deg) rotateZ(2.5deg) translateX(-10%) translateY(-1%)",
+                          "rotateY(-22deg) rotateX(6deg) rotateZ(2deg) translateX(-2%) translateY(-1%)",
                         transformStyle: "preserve-3d",
                       }}
                     >
