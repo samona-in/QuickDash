@@ -37,7 +37,6 @@ type HeroSlide = {
   value: string;
   title: string;
   points: string[];
-  imageAlt: string;
 };
 
 const heroSlides: HeroSlide[] = [
@@ -45,7 +44,6 @@ const heroSlides: HeroSlide[] = [
     value: "₹0",
     title: "Platform fee on your first month bookings*",
     points: ["Verified professionals", "Transparent pricing", "No cash pressure"],
-    imageAlt: "Smiling presenter pointing toward the Samona app",
   },
   {
     value: "30 days",
@@ -55,7 +53,6 @@ const heroSlides: HeroSlide[] = [
       "Quick issue follow-up",
       "Peace of mind after service",
     ],
-    imageAlt: "Smiling presenter highlighting the repair warranty",
   },
   {
     value: "Verified",
@@ -65,7 +62,6 @@ const heroSlides: HeroSlide[] = [
       "Background-checked professionals",
       "Skilled for the job",
     ],
-    imageAlt: "Smiling presenter representing trusted local professionals",
   },
 ];
 
@@ -387,14 +383,6 @@ export function Hero() {
                           </ul>
                         </div>
 
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src="/images/smiling-presenter-pointing-left.png"
-                          alt={slide.imageAlt}
-                          width={480}
-                          height={428}
-                          className="pointer-events-none hidden h-auto w-40 shrink-0 self-end object-contain select-none sm:-mr-6 sm:-mb-6 sm:block md:w-52 lg:w-56"
-                        />
                       </div>
                     </div>
                   ))}
