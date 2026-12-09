@@ -383,6 +383,15 @@ export function Hero() {
                           </ul>
                         </div>
 
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/logo2.jpg"
+                          alt="SAMONA"
+                          width={2172}
+                          height={724}
+                          className="hidden h-auto w-32 shrink-0 self-center object-contain select-none sm:block md:w-40 lg:w-44"
+                          loading="lazy"
+                        />
                       </div>
                     </div>
                   ))}
